@@ -181,6 +181,14 @@
         tom: 'G'
       }));
       const payload = { escalaId: Number(form.escalaId.value), itens };
+      const escala = escalas.find((e) => e.id === payload.escalaId) || escalas[1];
+      const roteiroLocal = [
+        '*PARÓQUIA SANTO ANTÔNIO — ROTEIRO MUSICAL*',
+        `📅 *Missa:* ${escala.dataTexto}`,
+        `🎸 *Ministério:* ${escala.ministerio}`,
+        '',
+        ...itens.map((i, idx) => `${idx + 1}. *${i.momento}:* ${i.titulo} _(Tom: ${i.tom})_`)
+      ].join('\n');
       try {
         const res = await fetch('/api/repertorios', {
           method: 'POST',
@@ -188,10 +196,9 @@
           body: JSON.stringify(payload)
         });
         const data = await res.json();
-        document.getElementById('roteiro').textContent = data.roteiroTexto || data.erro || 'Sem retorno';
+        document.getElementById('roteiro').textContent = data.roteiroTexto || data.erro || roteiroLocal;
       } catch {
-        document.getElementById('roteiro').textContent =
-          itens.map((i, idx) => `${idx + 1}. ${i.momento}: ${i.titulo}`).join('\\n');
+        document.getElementById('roteiro').textContent = roteiroLocal;
       }
     });
   </script>
