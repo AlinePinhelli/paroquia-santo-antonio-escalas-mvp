@@ -14,3 +14,10 @@ npm install
 npm test
 npm start
 ```
+
+## API (MVP)
+- `GET /api/escalas` — lista as celebrações e ministérios escalados
+- `POST /api/repertorios` — valida momentos litúrgicos obrigatórios e retorna roteiro para WhatsApp
+
+## Qualidade
+O pipeline de CI (GitHub Actions) executa `npm run build` e `npm test` em todo push e pull request para `main`.
