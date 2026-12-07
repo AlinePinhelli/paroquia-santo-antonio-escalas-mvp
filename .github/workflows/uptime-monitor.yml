@@ -1,0 +1,39 @@
+name: Monitoramento de Disponibilidade (Uptime)
+
+on:
+  schedule:
+    # Verifica a cada 30 minutos
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+
+jobs:
+  healthcheck:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verificar aplicação em produção
+        run: |
+          set -euo pipefail
+          APP_URL="https://alinepinhelli.github.io/paroquia-santo-antonio-escalas-mvp/"
+          HEALTH_URL="https://alinepinhelli.github.io/paroquia-santo-antonio-escalas-mvp/health.json"
+
+          echo "Checando interface: $APP_URL"
+          CODE_APP=$(curl -sS -o /tmp/app.html -w "%{http_code}" --max-time 20 "$APP_URL")
+          echo "HTTP interface: $CODE_APP"
+          test "$CODE_APP" = "200"
+
+          grep -qi "Paróquia Santo Antônio" /tmp/app.html
+
+          echo "Checando health: $HEALTH_URL"
+          CODE_HEALTH=$(curl -sS -o /tmp/health.json -w "%{http_code}" --max-time 20 "$HEALTH_URL")
+          echo "HTTP health: $CODE_HEALTH"
+          test "$CODE_HEALTH" = "200"
+
+          grep -q '"status":"ok"' /tmp/health.json
+          echo "Status: UP — aplicação disponível e saudável"
+
+      - name: Registrar falha (DOWN)
+        if: failure()
+        run: |
+          echo "::error::Status DOWN — falha de disponibilidade detectada na produção."
+          echo "Ação: verificar GitHub Pages / branch gh-pages / health.json"
+          exit 1
