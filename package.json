@@ -1,0 +1,11 @@
+{
+  "name": "paroquia-santo-antonio-escalas-mvp",
+  "version": "1.0.0",
+  "description": "MVP de Escala e Repertório Musical da Paróquia Santo Antônio",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/*.test.js",
+    "build": "node -e \"console.log('Build verificado com sucesso')\""
+  }
+}

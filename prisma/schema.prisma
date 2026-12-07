@@ -1,0 +1,44 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Ministerio {
+  id       Int      @id @default(autoincrement())
+  nome     String   @unique
+  lider    String
+  escalas  Escala[]
+}
+
+model Escala {
+  id             Int              @id @default(autoincrement())
+  dataHora       DateTime
+  tempoLiturgico String
+  status         String           @default("PENDENTE")
+  ministerioId   Int
+  ministerio     Ministerio       @relation(fields: [ministerioId], references: [id])
+  itens          ItemRepertorio[]
+}
+
+model Cantico {
+  id             Int              @id @default(autoincrement())
+  titulo         String
+  tempoLiturgico String
+  tomPadrao      String
+  cifraResumo    String
+  ultimaExecucao DateTime?
+  itens          ItemRepertorio[]
+}
+
+model ItemRepertorio {
+  id        Int     @id @default(autoincrement())
+  momento   String
+  escalaId  Int
+  canticoId Int
+  escala    Escala  @relation(fields: [escalaId], references: [id])
+  cantico   Cantico @relation(fields: [canticoId], references: [id])
+}
